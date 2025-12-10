@@ -6,8 +6,9 @@
 void ft_print_alphabet(void);
 
 void ft_print_alphabet(void) {
-  for (int i = 'a'; i <= 'z'; i++) {
-    putchar(i);
+  char alfabet[] ="abcdefjhijklmnopqrstuvwxyz";
+  for (int i = 0; i < sizeof(alfabet); i++) {
+    write(1,alfabet+i,1);
   }
 }
 int main(void) {
