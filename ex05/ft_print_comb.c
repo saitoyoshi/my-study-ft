@@ -42,6 +42,7 @@ void ft_print_comb(void) {
     }
     i++;
   }
+  ft_putchar('\n');
 }
 int main(void) {
   ft_print_comb();
