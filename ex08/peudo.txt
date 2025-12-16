@@ -1,0 +1,74 @@
+FUNCTION ft_print_combn(N):
+    // Nが有効な範囲かチェック
+    IF N < 1 OR N > 10 THEN
+        RETURN
+    END IF
+
+    // 最後の組み合わせ (例: N=3 なら "789") を事前に計算し、グローバル変数に格納
+    SET_LAST_COMBO(N)
+
+    // 組み合わせを格納する配列（N桁分の文字）を宣言
+    DECLARE COMBO_ARRAY[11] AS CHARACTER ARRAY
+
+    // 再帰関数を呼び出し
+    // 引数: N（必要な桁数）, INDEX=0（現在の桁位置）, START_CHAR='0'（次の数字の最小値）, COMBO_ARRAY
+    FT_RECURSIVE_PRINT(N, 0, '0', COMBO_ARRAY)
+
+    // 最後に改行を出力
+    FT_PUTCHAR('\n')
+END FUNCTION
+
+// 最後の組み合わせを計算し、グローバル配列 G_LAST_COMBO に格納
+FUNCTION SET_LAST_COMBO(N):
+    DECLARE I = 0
+    DECLARE LAST_DIGIT = '0' + (10 - N) // N=3 なら '7'
+
+    WHILE I < N:
+        G_LAST_COMBO[I] = LAST_DIGIT
+        LAST_DIGIT = LAST_DIGIT + 1
+        I = I + 1
+    END WHILE
+    G_LAST_COMBO[N] = NULL_TERMINATOR // 文字列終端
+END FUNCTION
+
+// N: 全体の桁数, INDEX: 現在処理中の桁 (0からN-1), START_CHAR: 次の桁の開始文字
+FUNCTION FT_RECURSIVE_PRINT(N, INDEX, START_CHAR, COMBO):
+    
+    // === 終了条件 ===
+    IF INDEX == N THEN
+        // N桁の組み合わせが完成
+        
+        // 1. 組み合わせを出力
+        DECLARE I = 0
+        WHILE I < N:
+            FT_PUTCHAR(COMBO[I])
+            I = I + 1
+        END WHILE
+        
+        // 2. 最後の組み合わせでなければコンマとスペースを出力
+        IF NOT IS_LAST(COMBO, N) THEN
+            FT_PUTCHAR(',')
+            FT_PUTCHAR(' ')
+        END IF
+        
+        RETURN // 再帰を抜ける
+    END IF
+
+    // === 探索フェーズ (Whileループ) ===
+    DECLARE CURRENT_DIGIT = START_CHAR
+    
+    // ループ条件: 残りの桁数 (N - INDEX) を埋めるために十分な数字 (9 - CURRENT_DIGIT + 1) が残っているか？
+    // 例: N=3, INDEX=0 ('0'からスタート)。残り2桁を埋めるには最低2つの数字が必要 (7, 8, 9)
+    WHILE CURRENT_DIGIT <= '9' - (N - INDEX - 1):
+        
+        // 1. 現在の桁を記録
+        COMBO[INDEX] = CURRENT_DIGIT 
+
+        // 2. 次の桁を探索（再帰呼び出し）
+        // 次の桁の開始地点を CURRENT_DIGIT + 1 に設定 (昇順を保証)
+        FT_RECURSIVE_PRINT(N, INDEX + 1, CURRENT_DIGIT + 1, COMBO)
+
+        // 3. 次の数字へ進める
+        CURRENT_DIGIT = CURRENT_DIGIT + 1
+    END WHILE
+END FUNCTION
